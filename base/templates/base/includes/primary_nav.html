@@ -1,22 +1,20 @@
-{% load wagtailcore_tags %}
-<header class="spine">
-    <div class="spine__inner">
+<header class="site-header">
+    <div class="site-header__inner">
         <input type="checkbox" id="nav-toggle" class="nav-toggle-input" />
 
-        <a class="spine__mark" href="/">
-            <span class="spine__mark-line spine__mark-line--solid">Afonso</span>
-            <span class="spine__mark-line spine__mark-line--outline">Santos</span>
+        <a class="wordmark" href="/">
+            <span>Afonso</span>
+            <span class="wordmark__outline">Santos</span>
         </a>
 
-        <label for="nav-toggle" class="spine__toggle"></label>
+        <label for="nav-toggle" class="site-header__toggle"></label>
 
-        <nav class="spine__nav" aria-label="Primary">
-            <ol class="spine__nav-list">
-                {% for menu_page in menu_pages %}
-                    {% pageurl menu_page as menu_url %}
+        <nav class="site-nav" aria-label="Primary">
+            <ol class="site-nav__list">
+                {% for item in menu_items %}
                     <li>
-                        <a href="{{ menu_url }}"{% if request.path == menu_url %} aria-current="page"{% endif %}>
-                            {{ menu_page.title }}
+                        <a href="{{ item.url }}"{% if item.current %} aria-current="{{ item.current }}"{% endif %}>
+                            {{ item.title }}
                         </a>
                     </li>
                 {% endfor %}

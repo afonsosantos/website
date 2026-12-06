@@ -46,6 +46,7 @@
         <link rel="stylesheet" type="text/css" href="{% static 'css/layout.css' %}">
         <link rel="stylesheet" type="text/css" href="{% static 'css/components.css' %}">
         <link rel="stylesheet" type="text/css" href="{% static 'css/code.css' %}">
+        <link rel="stylesheet" type="text/css" href="{% static 'css/motion.css' %}">
 
         {% comment %}
         Not deferred/async on purpose: it applies a stored dark/light
@@ -54,6 +55,8 @@
         primary_nav.html for the other half of this.
         {% endcomment %}
         <script src="{% static 'js/website.js' %}"></script>
+        {# Animations (hero field, headline, scroll reveals) - see motion.css. #}
+        <script src="{% static 'js/motion.js' %}" defer></script>
 
         {% block extra_css %}
         {# Override this in templates to add extra stylesheets #}
@@ -65,39 +68,37 @@
 
         <a class="skip-link" href="#main-content">Skip to main content</a>
 
-        <div class="frame">
-            {% wagtail_site as current_site %}
-            {% primary_nav %}
+        {% primary_nav %}
 
-            <div class="content-column">
-                <main id="main-content">
-                    {% block content %}{% endblock %}
-                </main>
+        <main id="main-content">
+            {% block content %}{% endblock %}
+        </main>
 
-                <footer class="site-footer">
-                    <div class="site-footer__inner">
-                        <div class="richtext">
-                            {% if settings.base.SiteSettings.footer_text %}
-                                {{ settings.base.SiteSettings.footer_text|richtext }}
-                            {% else %}
-                                <p>&copy; {% now "Y" %} {{ current_site.site_name }}</p>
-                            {% endif %}
-                        </div>
-                        <ul class="social-links">
-                            {% if settings.base.SiteSettings.github_url %}
-                                <li><a href="{{ settings.base.SiteSettings.github_url }}">GitHub</a></li>
-                            {% endif %}
-                            {% if settings.base.SiteSettings.linkedin_url %}
-                                <li><a href="{{ settings.base.SiteSettings.linkedin_url }}">LinkedIn</a></li>
-                            {% endif %}
-                            {% if settings.base.SiteSettings.mastodon_url %}
-                                <li><a href="{{ settings.base.SiteSettings.mastodon_url }}" rel="me">Mastodon</a></li>
-                            {% endif %}
-                        </ul>
-                    </div>
-                </footer>
+        <footer class="site-footer">
+            {% if current_site and current_site.site_name %}
+                <p class="footer-wordmark" aria-hidden="true">{{ current_site.site_name }}</p>
+            {% endif %}
+            <div class="site-footer__inner">
+                <div class="richtext">
+                    {% if settings.base.SiteSettings.footer_text %}
+                        {{ settings.base.SiteSettings.footer_text|richtext }}
+                    {% else %}
+                        <p>&copy; {% now "Y" %} {{ current_site.site_name }}</p>
+                    {% endif %}
+                </div>
+                <ul class="social-links">
+                    {% if settings.base.SiteSettings.github_url %}
+                        <li><a href="{{ settings.base.SiteSettings.github_url }}">GitHub</a></li>
+                    {% endif %}
+                    {% if settings.base.SiteSettings.linkedin_url %}
+                        <li><a href="{{ settings.base.SiteSettings.linkedin_url }}">LinkedIn</a></li>
+                    {% endif %}
+                    {% if settings.base.SiteSettings.mastodon_url %}
+                        <li><a href="{{ settings.base.SiteSettings.mastodon_url }}" rel="me">Mastodon</a></li>
+                    {% endif %}
+                </ul>
             </div>
-        </div>
+        </footer>
 
         {% block extra_js %}
         {# Override this in templates to add extra javascript #}

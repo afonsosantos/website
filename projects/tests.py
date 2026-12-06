@@ -44,3 +44,16 @@ class ProjectIndexTests(TestCase):
 
     def test_project_page_only_creatable_under_project_index(self):
         self.assertEqual(ProjectPage.parent_page_types, ["projects.ProjectIndexPage"])
+
+    def test_nav_marks_the_section_current_on_it_and_on_its_children(self):
+        self.projects_index.show_in_menus = True
+        self.projects_index.save()
+
+        on_index = self.client.get(self.projects_index.url)
+        self.assertContains(on_index, 'href="/projects/" aria-current="page"')
+
+        on_project = self.client.get(self.featured.url)
+        self.assertContains(on_project, 'href="/projects/" aria-current="true"')
+
+        on_home = self.client.get("/")
+        self.assertContains(on_home, 'href="/projects/">')

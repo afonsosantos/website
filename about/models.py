@@ -1,3 +1,5 @@
+import datetime
+
 from django.db import models
 from modelcluster.fields import ParentalKey
 from wagtail.admin.panels import FieldPanel, InlinePanel, MultiFieldPanel
@@ -106,6 +108,27 @@ class WorkExperience(Orderable):
 
     def __str__(self):
         return f"{self.job_title} at {self.organization}"
+
+    @property
+    def duration_display(self):
+        """Length of the role, e.g. "2 yrs 11 mos" (to today if current).
+
+        Counts both the start and the end month, the way LinkedIn does:
+        Jun 2023 - Apr 2026 is 2 yrs 11 mos, not 2 yrs 10 mos.
+        """
+        end = self.end_date or datetime.date.today()
+        months = (
+            (end.year - self.start_date.year) * 12
+            + (end.month - self.start_date.month)
+            + 1
+        )
+        years, months = divmod(max(months, 1), 12)
+        parts = []
+        if years:
+            parts.append(f"{years} yr" + ("s" if years > 1 else ""))
+        if months:
+            parts.append(f"{months} mo" + ("s" if months > 1 else ""))
+        return " ".join(parts)
 
 
 class EducationEntry(Orderable):

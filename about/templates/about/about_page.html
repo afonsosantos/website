@@ -45,7 +45,6 @@
                                 >
                                     {% picture item.image fill-480x360 format-{avif,webp,jpeg} class="gallery__thumb" alt="" loading="lazy" %}
                                 </button>
-                                {% if item.caption %}<figcaption>{{ item.caption }}</figcaption>{% endif %}
                             </figure>
                         {% endfor %}
                     </div>
@@ -66,7 +65,6 @@
                     {% for item in gallery %}
                         <figure class="lightbox__slide" data-lightbox-slide{% if not forloop.first %} hidden{% endif %}>
                             {% picture item.image width-1600 format-{avif,webp,jpeg} alt=item.alt_text %}
-                            {% if item.caption %}<figcaption>{{ item.caption }}</figcaption>{% endif %}
                         </figure>
                     {% endfor %}
                     <button type="button" class="lightbox__nav lightbox__nav--next" data-lightbox-next aria-label="Next photo">&rarr;</button>
@@ -83,22 +81,31 @@
                 <div class="cv-timeline">
                     {% for entry in experiences %}
                         <article class="cv-entry{% if not entry.end_date %} cv-entry--current{% endif %}">
-                            <p class="cv-entry__dates">
-                                {{ entry.start_date|date:"M Y" }} &ndash;
-                                {% if entry.end_date %}{{ entry.end_date|date:"M Y" }}{% else %}Present{% endif %}
-                            </p>
-                            <h3 class="cv-entry__title">{{ entry.job_title }}</h3>
-                            <p class="cv-entry__org">
-                                {% if entry.organization_url %}
-                                    <a href="{{ entry.organization_url }}">{{ entry.organization }}</a>
-                                {% else %}
-                                    {{ entry.organization }}
+                            <div class="cv-entry__when">
+                                <p class="cv-entry__dates">
+                                    {{ entry.start_date|date:"M Y" }} &ndash;
+                                    {% if entry.end_date %}{{ entry.end_date|date:"M Y" }}{% else %}Present{% endif %}
+                                </p>
+                                <p class="cv-entry__duration">{{ entry.duration_display }}</p>
+                            </div>
+                            <div class="cv-entry__rail" aria-hidden="true"></div>
+                            <div class="cv-entry__card">
+                                <div class="cv-entry__head">
+                                    <h3 class="cv-entry__title">{{ entry.job_title }}</h3>
+                                    {% if not entry.end_date %}<span class="cv-entry__badge">Now</span>{% endif %}
+                                </div>
+                                <p class="cv-entry__org">
+                                    {% if entry.organization_url %}
+                                        <a href="{{ entry.organization_url }}">{{ entry.organization }}</a>
+                                    {% else %}
+                                        {{ entry.organization }}
+                                    {% endif %}
+                                    {% if entry.location %} &middot; {{ entry.location }}{% endif %}
+                                </p>
+                                {% if entry.description %}
+                                    <div class="richtext">{{ entry.description|richtext }}</div>
                                 {% endif %}
-                                {% if entry.location %} &middot; {{ entry.location }}{% endif %}
-                            </p>
-                            {% if entry.description %}
-                                <div class="richtext">{{ entry.description|richtext }}</div>
-                            {% endif %}
+                            </div>
                         </article>
                     {% endfor %}
                 </div>
@@ -113,22 +120,30 @@
                 <h2>Academic background</h2>
                 <div class="cv-timeline">
                     {% for entry in education %}
-                        <article class="cv-entry">
-                            <p class="cv-entry__dates">
-                                {{ entry.start_date|date:"Y" }} &ndash;
-                                {% if entry.end_date %}{{ entry.end_date|date:"Y" }}{% else %}Present{% endif %}
-                            </p>
-                            <h3 class="cv-entry__title">{{ entry.qualification }}</h3>
-                            <p class="cv-entry__org">
-                                {% if entry.institution_url %}
-                                    <a href="{{ entry.institution_url }}">{{ entry.institution }}</a>
-                                {% else %}
-                                    {{ entry.institution }}
+                        <article class="cv-entry{% if not entry.end_date %} cv-entry--current{% endif %}">
+                            <div class="cv-entry__when">
+                                <p class="cv-entry__dates">
+                                    {{ entry.start_date|date:"Y" }} &ndash;
+                                    {% if entry.end_date %}{{ entry.end_date|date:"Y" }}{% else %}Present{% endif %}
+                                </p>
+                            </div>
+                            <div class="cv-entry__rail" aria-hidden="true"></div>
+                            <div class="cv-entry__card">
+                                <div class="cv-entry__head">
+                                    <h3 class="cv-entry__title">{{ entry.qualification }}</h3>
+                                    {% if not entry.end_date %}<span class="cv-entry__badge">Now</span>{% endif %}
+                                </div>
+                                <p class="cv-entry__org">
+                                    {% if entry.institution_url %}
+                                        <a href="{{ entry.institution_url }}">{{ entry.institution }}</a>
+                                    {% else %}
+                                        {{ entry.institution }}
+                                    {% endif %}
+                                </p>
+                                {% if entry.description %}
+                                    <div class="richtext">{{ entry.description|richtext }}</div>
                                 {% endif %}
-                            </p>
-                            {% if entry.description %}
-                                <div class="richtext">{{ entry.description|richtext }}</div>
-                            {% endif %}
+                            </div>
                         </article>
                     {% endfor %}
                 </div>

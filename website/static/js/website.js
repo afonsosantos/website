@@ -2,6 +2,10 @@
   var STORAGE_KEY = "theme";
   var root = document.documentElement;
 
+  // Lets CSS scope entrance animations to "scripts are running" (see
+  // motion.css) - set here, before first paint, so nothing flashes.
+  root.classList.add("js");
+
   function storedTheme() {
     try {
       return localStorage.getItem(STORAGE_KEY);
@@ -43,14 +47,58 @@
 
     button.addEventListener("click", function () {
       var next = isDark() ? "light" : "dark";
-      applyTheme(next);
-      try {
-        localStorage.setItem(STORAGE_KEY, next);
-      } catch (e) {
-        // Storage unavailable (private browsing, disabled) - theme choice
-        // just won't persist across page loads.
+
+      function commit() {
+        applyTheme(next);
+        try {
+          localStorage.setItem(STORAGE_KEY, next);
+        } catch (e) {
+          // Storage unavailable (private browsing, disabled) - theme choice
+          // just won't persist across page loads.
+        }
+        syncButton();
       }
-      syncButton();
+
+      var reduceMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+      ).matches;
+      if (!document.startViewTransition || reduceMotion) {
+        commit();
+        return;
+      }
+
+      // The new theme spreads out from the toggle as a growing circle.
+      // .theme-switching (motion.css) folds the header and main back into
+      // the root snapshot for the duration, so the circle covers the whole
+      // page rather than only what the page-navigation transition leaves
+      // in root.
+      var rect = button.getBoundingClientRect();
+      var x = rect.left + rect.width / 2;
+      var y = rect.top + rect.height / 2;
+      var radius = Math.hypot(
+        Math.max(x, window.innerWidth - x),
+        Math.max(y, window.innerHeight - y)
+      );
+      root.classList.add("theme-switching");
+      var transition = document.startViewTransition(commit);
+      transition.ready.then(function () {
+        root.animate(
+          {
+            clipPath: [
+              "circle(0px at " + x + "px " + y + "px)",
+              "circle(" + radius + "px at " + x + "px " + y + "px)",
+            ],
+          },
+          {
+            duration: 650,
+            easing: "cubic-bezier(0.4, 0, 0.2, 1)",
+            pseudoElement: "::view-transition-new(root)",
+          }
+        );
+      });
+      transition.finished.finally(function () {
+        root.classList.remove("theme-switching");
+      });
     });
 
     syncButton();

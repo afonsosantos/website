@@ -1,9 +1,11 @@
 {% load wagtailimages_tags %}
 <section class="hero">
+    {# Streamline field drawn by motion.js; purely decorative. #}
+    <canvas class="hero__field" data-flow-field aria-hidden="true"></canvas>
     <div class="container">
         <p class="eyebrow">Full-stack developer &middot; infra &amp; DevOps</p>
         <div class="hero__body">
-            <h1 class="hero__title">{{ value.heading }}</h1>
+            <h1 class="hero__title" data-split>{{ value.heading }}</h1>
             <div class="hero__meta">
                 {% if value.subheading %}
                     <p class="lede">{{ value.subheading }}</p>

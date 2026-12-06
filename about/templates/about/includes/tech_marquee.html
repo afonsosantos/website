@@ -1,0 +1,18 @@
+{% comment %}
+Decorative (aria-hidden): the readable skills list is on the About page.
+The list is rendered twice so the track can loop without a seam - see
+.marquee in motion.css.
+{% endcomment %}
+{% if skills %}
+    <div class="marquee" aria-hidden="true">
+        <div class="marquee__track" style="--marquee-duration: {{ duration }}s">
+            {% for copy in "12" %}
+                <ul class="marquee__group">
+                    {% for skill in skills %}
+                        <li>{{ skill }}</li>
+                    {% endfor %}
+                </ul>
+            {% endfor %}
+        </div>
+    </div>
+{% endif %}

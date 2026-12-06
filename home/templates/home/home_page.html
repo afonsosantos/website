@@ -1,10 +1,12 @@
 {% extends "base.html" %}
-{% load wagtailcore_tags %}
+{% load wagtailcore_tags skill_tags %}
 
 {% block body_class %}template-homepage{% endblock %}
 
 {% block content %}
     {% for block in page.sections %}
         {% include_block block %}
+        {# The tech marquee closes the opening section, whatever it is. #}
+        {% if forloop.first %}{% tech_marquee %}{% endif %}
     {% endfor %}
 {% endblock content %}
