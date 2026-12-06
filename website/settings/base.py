@@ -48,6 +48,9 @@ INSTALLED_APPS = [
 ]
 
 MIDDLEWARE = [
+    # Outermost on purpose: it decides whether a response may be cached at
+    # the CDN, and has to see the cookies the middleware below set.
+    "website.edge_cache.EdgeCacheMiddleware",
     "django.middleware.security.SecurityMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
@@ -193,6 +196,15 @@ DEFAULT_FROM_EMAIL = env.str("DEFAULT_FROM_EMAIL", default="webmaster@localhost"
 # without one. Keys: Cloudflare dashboard → Turnstile → Add widget.
 TURNSTILE_SITE_KEY = env.str("TURNSTILE_SITE_KEY", default="")
 TURNSTILE_SECRET_KEY = env.str("TURNSTILE_SECRET_KEY", default="")
+
+# Caching public pages at Cloudflare (website/edge_cache.py). How long the
+# edge may keep a page, in seconds; 0 turns it off (dev, tests). Use a long
+# TTL only together with the two values below - they let the site purge the
+# cache when content changes (base/signals.py) and after a deploy.
+EDGE_CACHE_SECONDS = env.int("EDGE_CACHE_SECONDS", default=0)
+# An API token limited to "Zone > Cache Purge" on this one zone.
+CLOUDFLARE_API_TOKEN = env.str("CLOUDFLARE_API_TOKEN", default="")
+CLOUDFLARE_ZONE_ID = env.str("CLOUDFLARE_ZONE_ID", default="")
 
 # Allowed file extensions for documents in the document library.
 # This can be omitted to allow all files, but note that this may present a security risk

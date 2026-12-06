@@ -112,4 +112,9 @@ RUN SECRET_KEY=collectstatic-build-time-only \
 # separate sync worker processes), which matters on a small VM: 2 workers
 # x 4 threads gives real concurrency for these I/O-bound admin requests
 # without multiplying the app's memory footprint by 8.
-CMD set -xe; python manage.py migrate --noinput; gunicorn website.wsgi:application --workers 2 --threads 4 --worker-class gthread
+#
+# purge_edge_cache empties the Cloudflare cache on every start (a no-op
+# unless the CLOUDFLARE_* variables are set): pages cached from the previous
+# build link to hashed CSS/JS file names this build no longer has. It must
+# never stop the server from starting, hence "|| true".
+CMD set -xe; python manage.py migrate --noinput; python manage.py purge_edge_cache || true; gunicorn website.wsgi:application --workers 2 --threads 4 --worker-class gthread

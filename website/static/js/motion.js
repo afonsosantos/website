@@ -62,7 +62,7 @@
           if (!entry.isIntersecting) {
             return;
           }
-          entry.target.style.setProperty("--reveal-delay", order++ * 80 + "ms");
+          entry.target.style.setProperty("--reveal-delay", order++ * 45 + "ms");
           entry.target.classList.add("is-visible");
           revealObserver.unobserve(entry.target);
         });

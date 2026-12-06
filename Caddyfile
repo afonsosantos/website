@@ -71,8 +71,13 @@
 	# fonts) are handled below by WhiteNoise inside the web container, but
 	# MEDIA_URL is deliberately not routed by Django's urls.py outside of
 	# DEBUG - only the DEBUG dev server is meant to serve media from disk.
+	# Cache-Control: without one, browsers guess how long to keep an image
+	# and Cloudflare keeps it for only a couple of hours. Wagtail gives every
+	# upload and every rendition its own file name, so a month is safe; not
+	# "immutable", because a document replaced in the admin can keep its name.
 	handle_path /media/* {
 		root * /srv/media
+		header Cache-Control "public, max-age=2592000"
 		file_server
 	}
 

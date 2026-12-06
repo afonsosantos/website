@@ -35,6 +35,10 @@ services:
       # Contact-form Cloudflare Turnstile; skipped if either is empty.
       TURNSTILE_SITE_KEY: ${TURNSTILE_SITE_KEY:-}
       TURNSTILE_SECRET_KEY: ${TURNSTILE_SECRET_KEY:-}
+      # Cloudflare edge caching of public pages; off when the TTL is 0.
+      EDGE_CACHE_SECONDS: ${EDGE_CACHE_SECONDS:-0}
+      CLOUDFLARE_API_TOKEN: ${CLOUDFLARE_API_TOKEN:-}
+      CLOUDFLARE_ZONE_ID: ${CLOUDFLARE_ZONE_ID:-}
       # Defaults to true (redirect HTTP -> HTTPS). Set to false in
       # .env.prod when this VM sits behind another reverse proxy that
       # already terminates TLS and forwards plain HTTP here (e.g.

@@ -29,11 +29,13 @@ main {
 }
 
 ::view-transition-old(page) {
-  animation: page-out 0.18s ease-in both;
+  animation: page-out 0.12s ease-in both;
 }
 
+/* Kept short: this plays after the next page has already arrived, so
+   every millisecond of it is time the reader waits for no reason. */
 ::view-transition-new(page) {
-  animation: page-in 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation: page-in 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
 @keyframes page-out {
@@ -46,7 +48,7 @@ main {
 @keyframes page-in {
   from {
     opacity: 0;
-    transform: translateY(1.5rem);
+    transform: translateY(0.75rem);
   }
 }
 
@@ -158,25 +160,25 @@ main {
 
 @media (prefers-reduced-motion: no-preference) {
   .hero__title.is-split .char {
-    animation: char-rise 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
-    animation-delay: calc(var(--i) * 38ms + 120ms);
+    animation: char-rise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    animation-delay: calc(var(--i) * 26ms + 60ms);
   }
 
   .js .hero .eyebrow,
   .js .hero__meta > * {
-    animation: fade-up 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    animation: fade-up 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
   }
 
   .js .hero .eyebrow {
-    animation-delay: 60ms;
+    animation-delay: 0ms;
   }
 
   .js .hero__meta > * {
-    animation-delay: 650ms;
+    animation-delay: 380ms;
   }
 
   .js .hero__meta > * + * {
-    animation-delay: 780ms;
+    animation-delay: 460ms;
   }
 }
 
@@ -270,15 +272,15 @@ main {
 @media (prefers-reduced-motion: no-preference) {
   .reveal {
     opacity: 0;
-    transform: translateY(1.75rem);
+    transform: translateY(1rem);
   }
 
   .reveal.is-visible {
     opacity: 1;
     transform: none;
     transition:
-      opacity 0.7s ease var(--reveal-delay, 0ms),
-      transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) var(--reveal-delay, 0ms);
+      opacity 0.4s ease var(--reveal-delay, 0ms),
+      transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) var(--reveal-delay, 0ms);
   }
 }
 
