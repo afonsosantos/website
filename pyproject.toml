@@ -12,6 +12,7 @@ dependencies = [
     "django-storages[s3]>=1.14,<2.0",
     "gunicorn>=25.1,<26.0",
     "pygments>=2.20.0",
+    "rcssmin>=1.1",
 ]
 
 [dependency-groups]

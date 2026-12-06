@@ -30,6 +30,12 @@ STORAGES["staticfiles"]["BACKEND"] = (
     "whitenoise.storage.CompressedManifestStaticFilesStorage"
 )
 
+# Serve the combined, minified stylesheet instead of the five source files.
+# It is built by `manage.py bundle_css`, which has to run before
+# collectstatic (the Dockerfile does both) - with the manifest storage above,
+# a missing bundle is an error at render time, not a silently unstyled page.
+USE_STYLESHEET_BUNDLE = True
+
 # Media storage: containers on most PaaS targets are ephemeral, so
 # user-uploaded Images/Documents (including the CV/resume PDF) need
 # persistent storage. Switch to S3-compatible object storage (AWS S3,

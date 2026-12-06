@@ -2,6 +2,8 @@
 /media/
 /static/
 *.sqlite3
+# Built by `manage.py bundle_css` from the stylesheets beside it
+/website/static/css/site.min.css
 
 # Python and others
 __pycache__

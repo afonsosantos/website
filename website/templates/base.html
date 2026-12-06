@@ -1,4 +1,4 @@
-{% load static wagtailcore_tags wagtailimages_tags wagtailuserbar navigation_tags seo_tags %}<!DOCTYPE html>
+{% load static wagtailcore_tags wagtailimages_tags wagtailuserbar navigation_tags seo_tags asset_tags %}<!DOCTYPE html>
 <html lang="en">
     <head>
         <meta charset="utf-8" />
@@ -43,11 +43,7 @@
         {% endif %}
 
         {# Global stylesheets #}
-        <link rel="stylesheet" type="text/css" href="{% static 'css/tokens.css' %}">
-        <link rel="stylesheet" type="text/css" href="{% static 'css/layout.css' %}">
-        <link rel="stylesheet" type="text/css" href="{% static 'css/components.css' %}">
-        <link rel="stylesheet" type="text/css" href="{% static 'css/code.css' %}">
-        <link rel="stylesheet" type="text/css" href="{% static 'css/motion.css' %}">
+        {% site_stylesheets %}
 
         {% comment %}
         Not deferred/async on purpose: it applies a stored dark/light

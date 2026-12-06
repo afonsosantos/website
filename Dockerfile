@@ -82,17 +82,20 @@ RUN mkdir -p /app/media && chown wagtail:wagtail /app/media
 # Use user "wagtail" to run the build commands below and the server itself.
 USER wagtail
 
-# Collect static files. Real secrets aren't available at build time (they're
-# injected by the hosting platform at runtime and override these), but
-# collectstatic needs settings.production to import cleanly, so provide
-# throwaway values sufficient for that.
-RUN SECRET_KEY=collectstatic-build-time-only \
+# Build the combined, minified stylesheet, then collect static files (the
+# bundle has to exist first: collectstatic is what hashes it into the
+# manifest that production templates resolve it through). Real secrets
+# aren't available at build time (they're injected by the hosting platform
+# at runtime and override these), but both commands need settings.production
+# to import cleanly, so provide throwaway values sufficient for that.
+RUN export SECRET_KEY=collectstatic-build-time-only \
     ALLOWED_HOSTS=localhost \
     DATABASE_URL=sqlite:///build-time-only.sqlite3 \
     WAGTAILADMIN_BASE_URL=http://localhost \
     EMAIL_URL=consolemail:// \
     DEFAULT_FROM_EMAIL=webmaster@localhost \
-    python manage.py collectstatic --noinput --clear
+    && python manage.py bundle_css \
+    && python manage.py collectstatic --noinput --clear
 
 # Runtime command that executes when "docker run" is called, it does the
 # following:

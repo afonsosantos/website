@@ -143,6 +143,20 @@ STATICFILES_DIRS = [
 STATIC_ROOT = BASE_DIR / "static"
 STATIC_URL = "/static/"
 
+# The site's own CSS, in cascade order. Templates never link these directly:
+# {% site_stylesheets %} (base/templatetags/asset_tags.py) emits either these
+# five files (development) or the single minified bundle that
+# `manage.py bundle_css` builds from them (production - see production.py).
+SITE_STYLESHEETS = [
+    "css/tokens.css",
+    "css/layout.css",
+    "css/components.css",
+    "css/code.css",
+    "css/motion.css",
+]
+SITE_STYLESHEET_BUNDLE = "css/site.min.css"
+USE_STYLESHEET_BUNDLE = False
+
 MEDIA_ROOT = BASE_DIR / "media"
 MEDIA_URL = "/media/"
 
