@@ -24,6 +24,15 @@
                         {{ field.label_tag }}
                         {{ field }}
                     </div>
+                {% elif field.name == "captcha" %}
+                    <div class="form-field form-field--captcha">
+                        {{ field }}
+                        {% if field.errors %}
+                            <div class="form-field__error" role="alert">
+                                {% for error in field.errors %}{{ error }}{% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
                 {% else %}
                     <div class="form-field{% if field.field.required %} form-field--required{% endif %}">
                         {{ field.label_tag }}

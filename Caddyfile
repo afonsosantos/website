@@ -58,7 +58,10 @@
 		# queue.simpleanalyticscdn.com is both the noscript <img> beacon
 		# (img-src) and the fetch() the script makes to record a pageview
 		# (connect-src) - neither falls back to default-src 'self' on its own.
-		Content-Security-Policy "default-src 'self'; img-src 'self' data: https://queue.simpleanalyticscdn.com; style-src 'self' 'unsafe-inline'; script-src 'self' https://scripts.simpleanalyticscdn.com; font-src 'self'; connect-src 'self' https://queue.simpleanalyticscdn.com https://scripts.simpleanalyticscdn.com; frame-src https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+		# challenges.cloudflare.com in script-src is the contact form's
+		# Turnstile api.js; its challenge iframe is already covered by
+		# frame-src https:.
+		Content-Security-Policy "default-src 'self'; img-src 'self' data: https://queue.simpleanalyticscdn.com; style-src 'self' 'unsafe-inline'; script-src 'self' https://scripts.simpleanalyticscdn.com https://challenges.cloudflare.com; font-src 'self'; connect-src 'self' https://queue.simpleanalyticscdn.com https://scripts.simpleanalyticscdn.com; frame-src https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
 		Permissions-Policy "accelerometer=(), autoplay=(), camera=(), display-capture=(), encrypted-media=(), fullscreen=(self), geolocation=(), gyroscope=(), microphone=(), midi=(), payment=(), picture-in-picture=(), publickey-credentials-get=(), usb=()"
 	}
 

@@ -5,7 +5,10 @@ from wagtail.admin.panels import FieldPanel, FieldRowPanel, InlinePanel, MultiFi
 from wagtail.contrib.forms.models import AbstractEmailForm, AbstractFormField
 from wagtail.fields import RichTextField
 
+from contact.turnstile import TurnstileField, turnstile_enabled
+
 HONEYPOT_FIELD_NAME = "hp_website"
+CAPTCHA_FIELD_NAME = "captcha"
 
 
 class ContactFormField(AbstractFormField):
@@ -56,11 +59,21 @@ class ContactPage(AbstractEmailForm):
                 attrs={"tabindex": "-1", "autocomplete": "off"}
             ),
         )
+        # The honeypot alone stopped too little spam, so a Cloudflare
+        # Turnstile challenge goes on top whenever keys are configured. Field
+        # validation verifies the token with Cloudflare, so a bad/missing
+        # token never reaches process_form_submission.
+        if turnstile_enabled():
+            form_class.base_fields[CAPTCHA_FIELD_NAME] = TurnstileField()
         return form_class
 
     def process_form_submission(self, form):
         if form.cleaned_data.get(HONEYPOT_FIELD_NAME):
             return None
+        # Keep the one-time captcha token out of the stored submission and
+        # the notification email (render_email skips fields missing from
+        # cleaned_data).
+        form.cleaned_data.pop(CAPTCHA_FIELD_NAME, None)
         return super().process_form_submission(form)
 
     def render_email(self, form):
