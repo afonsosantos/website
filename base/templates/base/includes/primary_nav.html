@@ -1,6 +1,7 @@
 <header class="site-header">
     <div class="site-header__inner">
-        <input type="checkbox" id="nav-toggle" class="nav-toggle-input" />
+        {# aria-label: the <label> below shows its text through CSS (::before), which gives the checkbox no accessible name. #}
+        <input type="checkbox" id="nav-toggle" class="nav-toggle-input" aria-label="Menu" />
 
         <a class="wordmark" href="/">
             <span>Afonso</span>

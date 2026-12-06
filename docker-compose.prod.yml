@@ -72,6 +72,8 @@ services:
       - "8080:80"
     environment:
       DOMAIN: ${DOMAIN}
+      # Whose X-Forwarded-* headers Caddy believes - see the Caddyfile.
+      TRUSTED_PROXIES: ${TRUSTED_PROXIES:-172.16.0.0/12}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data

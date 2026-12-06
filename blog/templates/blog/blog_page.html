@@ -33,7 +33,8 @@
             </header>
 
             {% if page.cover_image %}
-                {% picture page.cover_image width-1000 format-{avif,webp,jpeg} class="stream-image" alt="" %}
+                {# The cover is the largest thing above the fold: fetch it first. #}
+                {% picture page.cover_image width-1000 format-{avif,webp,jpeg} class="stream-image" alt="" fetchpriority="high" %}
             {% endif %}
 
             <div class="stack">

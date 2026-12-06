@@ -13,8 +13,17 @@
 	# the published port directly still shows up as its own real IP
 	# (Docker only rewrites the source for loopback-originated traffic),
 	# so it can't spoof its way into this trusted range.
+	#
+	# That only covers a proxy whose traffic reaches Caddy through Docker's
+	# NAT. A reverse proxy on another machine (this site's is Nginx Proxy
+	# Manager on its own host) connects with its real LAN address, which is
+	# not in the Docker range - it has to be listed too, via TRUSTED_PROXIES
+	# in .env.prod (space-separated CIDRs). Symptom when it's missing:
+	# robots.txt's Sitemap line, og:url and the JSON-LD url come out as
+	# http://, while the canonical <link> looks fine only because Cloudflare
+	# rewrites http:// in href attributes on the way out.
 	servers {
-		trusted_proxies static 172.16.0.0/12
+		trusted_proxies static {$TRUSTED_PROXIES:172.16.0.0/12}
 	}
 }
 
