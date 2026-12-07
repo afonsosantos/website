@@ -45,7 +45,6 @@ class AboutPage(Page):
         InlinePanel("work_experiences", label="Work experience"),
         InlinePanel("education_entries", label="Education"),
         InlinePanel("certificates", label="Certificates"),
-        InlinePanel("skills", label="Skills"),
     ]
 
     search_fields = Page.search_fields + [
@@ -59,9 +58,9 @@ class AboutPage(Page):
         verbose_name = "About page"
 
     def get_grouped_skills(self):
-        skills = self.skills.all()
+        """Every Skill snippet, grouped by category in the order they are listed."""
         groups = {}
-        for skill in skills:
+        for skill in Skill.objects.all():
             groups.setdefault(skill.category, []).append(skill)
         return groups
 
@@ -186,6 +185,11 @@ class Certificate(Orderable):
 
 
 class Skill(Orderable):
+    """A snippet, not a child of the About page: the list is site-wide, shown
+    grouped on the About page and as the home page's marquee. Registered in
+    about/wagtail_hooks.py; Orderable gives the snippet listing drag-to-reorder.
+    """
+
     CATEGORY_CHOICES = [
         ("languages", "Languages"),
         ("frameworks", "Frameworks & libraries"),
@@ -193,7 +197,6 @@ class Skill(Orderable):
         ("other", "Other"),
     ]
 
-    page = ParentalKey(AboutPage, on_delete=models.CASCADE, related_name="skills")
     name = models.CharField(max_length=100)
     category = models.CharField(
         max_length=20, choices=CATEGORY_CHOICES, default="other"

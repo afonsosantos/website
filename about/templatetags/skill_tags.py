@@ -12,14 +12,13 @@ MARQUEE_SECONDS_PER_ITEM = 2.6
 
 @register.inclusion_tag("about/includes/tech_marquee.html")
 def tech_marquee():
-    """The About page's toolbox as a scrolling line of type (home page).
+    """The Skill snippets as a scrolling line of type (home page).
 
     "Other" skills (Agile, Team Leadership, ...) are left out: the marquee is
     a wall of technology names, and those read as filler in it.
     """
     skills = list(
-        Skill.objects.filter(page__live=True)
-        .exclude(category="other")
+        Skill.objects.exclude(category="other")
         .order_by("sort_order")
         .values_list("name", flat=True)
     )

@@ -3,6 +3,7 @@ import datetime
 from django.core.cache import cache
 from django.test import TestCase
 from wagtail.models import Page, Site
+from wagtail.snippets.models import get_snippet_models
 
 from about.models import AboutPage, Skill, WorkExperience
 from about.templatetags.skill_tags import tech_marquee
@@ -22,17 +23,18 @@ class AboutPageTests(TestCase):
 
         self.about_page = AboutPage(title="About", slug="about")
         home.add_child(instance=self.about_page)
-        self.about_page.skills.add(
-            Skill(name="Python", category="languages"),
-            Skill(name="Django", category="frameworks"),
-            Skill(name="Go", category="languages"),
-        )
-        self.about_page.save()
+        Skill.objects.create(name="Python", category="languages", sort_order=0)
+        Skill.objects.create(name="Django", category="frameworks", sort_order=1)
+        Skill.objects.create(name="Go", category="languages", sort_order=2)
 
     def test_grouped_skills_groups_by_category(self):
         groups = self.about_page.get_grouped_skills()
-        self.assertEqual({s.name for s in groups["languages"]}, {"Python", "Go"})
-        self.assertEqual({s.name for s in groups["frameworks"]}, {"Django"})
+        self.assertEqual([s.name for s in groups["languages"]], ["Python", "Go"])
+        self.assertEqual([s.name for s in groups["frameworks"]], ["Django"])
+
+    def test_skills_are_a_reorderable_snippet(self):
+        self.assertIn(Skill, get_snippet_models())
+        self.assertEqual(Skill.snippet_viewset.sort_order_field, "sort_order")
 
     def test_page_renders(self):
         response = self.client.get(self.about_page.url)
@@ -50,18 +52,17 @@ class AboutPageTests(TestCase):
         self.assertEqual(duration(date(2020, 1, 1), date(2022, 2, 1)), "2 yrs 2 mos")
 
     def test_tech_marquee_lists_technologies_but_not_other_skills(self):
-        self.about_page.skills.add(Skill(name="Team Leadership", category="other"))
-        self.about_page.save()
+        Skill.objects.create(name="Team Leadership", category="other", sort_order=3)
 
         context = tech_marquee()
 
         self.assertEqual(context["skills"], ["Python", "Django", "Go"])
         self.assertGreater(context["duration"], 0)
 
-    def test_tech_marquee_ignores_an_unpublished_about_page(self):
-        self.about_page.unpublish()
+    def test_tech_marquee_follows_the_snippets_order(self):
+        Skill.objects.filter(name="Go").update(sort_order=-1)
 
-        self.assertEqual(tech_marquee()["skills"], [])
+        self.assertEqual(tech_marquee()["skills"], ["Go", "Python", "Django"])
 
     def test_home_page_shows_the_marquee_after_its_first_section(self):
         home = self.about_page.get_parent().specific
