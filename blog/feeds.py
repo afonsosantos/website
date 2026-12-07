@@ -1,3 +1,5 @@
+import datetime
+
 from django.contrib.syndication.views import Feed
 from django.utils.feedgenerator import Rss201rev2Feed
 
@@ -42,7 +44,9 @@ class BlogFeed(Feed):
         return post.get_url(request=self.request)
 
     def item_pubdate(self, post):
-        return post.first_published_at
+        # The post's displayed date, not first_published_at: posts can be
+        # backdated, and imported ones all share one publish timestamp.
+        return datetime.datetime.combine(post.date, datetime.time(), tzinfo=datetime.UTC)
 
     def item_updateddate(self, post):
         return post.last_published_at

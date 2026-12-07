@@ -68,6 +68,8 @@ class BlogFeedTests(BlogFilteringTests):
         self.assertContains(response, "<title>A Django post</title>")
         self.assertContains(response, "<category>Django</category>")
         self.assertContains(response, "http://testserver/blog/a-django-post/")
+        pubdate = datetime.date.today().strftime("%d %b %Y 00:00:00 +0000")
+        self.assertContains(response, pubdate)
         self.assertNotContains(response, "A draft post")
 
     def test_pages_advertise_the_feed(self):
