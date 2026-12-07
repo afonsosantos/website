@@ -51,3 +51,29 @@ class BlogFilteringTests(TestCase):
         response = self.client.get(self.blog_index.url, {"tag": "python"})
         self.assertContains(response, "A Django post")
         self.assertNotContains(response, "An other post")
+
+
+class BlogFeedTests(BlogFilteringTests):
+    def test_feed_lists_live_posts_as_rss(self):
+        draft = BlogPage(
+            title="A draft post", slug="a-draft-post", date=datetime.date.today(), intro="intro"
+        )
+        self.blog_index.add_child(instance=draft)
+        draft.unpublish()
+
+        response = self.client.get(self.blog_index.url + "feed/")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response["Content-Type"].startswith("application/rss+xml"))
+        self.assertContains(response, "<title>A Django post</title>")
+        self.assertContains(response, "<category>Django</category>")
+        self.assertContains(response, "http://testserver/blog/a-django-post/")
+        self.assertNotContains(response, "A draft post")
+
+    def test_pages_advertise_the_feed(self):
+        response = self.client.get(self.blog_index.url)
+        self.assertContains(
+            response,
+            'type="application/rss+xml" title="Blog" href="http://testserver/blog/feed/"',
+            html=False,
+        )

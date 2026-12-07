@@ -4,12 +4,14 @@ from modelcluster.contrib.taggit import ClusterTaggableManager
 from modelcluster.fields import ParentalKey, ParentalManyToManyField
 from taggit.models import TaggedItemBase
 from wagtail.admin.panels import FieldPanel
+from wagtail.contrib.routable_page.models import RoutablePageMixin, path
 from wagtail.fields import StreamField
 from wagtail.models import Page
 from wagtail.search import index
 from wagtail.snippets.models import register_snippet
 
 from base.blocks import BodyStreamBlock
+from blog.feeds import BlogFeed
 
 
 @register_snippet
@@ -37,7 +39,7 @@ class BlogPageTag(TaggedItemBase):
     )
 
 
-class BlogIndexPage(Page):
+class BlogIndexPage(RoutablePageMixin, Page):
     intro = models.TextField(blank=True)
 
     content_panels = Page.content_panels + [
@@ -52,6 +54,13 @@ class BlogIndexPage(Page):
 
     def get_posts(self):
         return BlogPage.objects.child_of(self).live().order_by("-date")
+
+    @path("feed/", name="feed")
+    def feed(self, request):
+        return BlogFeed()(request, index_page=self)
+
+    def get_feed_url(self, request=None):
+        return self.get_url(request=request) + self.reverse_subpage("feed")
 
     def get_context(self, request, *args, **kwargs):
         context = super().get_context(request, *args, **kwargs)
